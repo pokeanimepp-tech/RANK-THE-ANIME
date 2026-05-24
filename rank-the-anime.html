@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rank The Anime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --purple:#7C3AED;--purple-l:#A855F7;--purple-d:#4C1D95;--purple-glow:rgba(124,58,237,0.3);
+  --gold:#F59E0B;--gold-l:#FCD34D;
+  --bg:#07070F;--s1:#0D0D1C;--s2:#131325;--s3:#1A1A30;--s4:#22223A;
+  --text:#F0EEFF;--muted:#7A6DA0;--muted2:#5A5070;
+  --border:rgba(124,58,237,0.2);--border2:rgba(124,58,237,0.4);
+  --green:#10B981;--red:#EF4444;--blue:#3B82F6;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;overflow:hidden}
+
+.app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;height:100vh}
+.topbar{grid-column:1/-1;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 20px;z-index:100}
+.sidebar{background:var(--s1);border-right:1px solid var(--border);padding:16px 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.main{overflow-y:auto;background:var(--bg)}
+
+/* TOPBAR */
+.logo-wrap{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-icon{width:36px;height:36px;border-radius:50%;background:#000;border:2px solid var(--purple);box-shadow:0 0 16px var(--purple-glow);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:8.5px;font-weight:900;color:var(--purple-l);letter-spacing:0.3px}
+.logo-name{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:2px;color:var(--text)}
+.logo-sub{font-size:10px;color:var(--muted);letter-spacing:1px}
+.search-wrap{flex:1;max-width:480px;margin:0 auto;position:relative}
+.search-input{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:9px 16px 9px 40px;color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--purple)}
+.search-input::placeholder{color:var(--muted)}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.top-stats{display:flex;gap:24px;margin-left:auto;flex-shrink:0}
+.tstat{text-align:center}
+.tstat-val{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--purple-l)}
+.tstat-label{font-size:10px;color:var(--muted)}
+
+/* SIDEBAR */
+.sidebar-section{padding:10px 12px 4px;font-size:10px;font-weight:700;color:var(--muted2);letter-spacing:2px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;transition:all .15s;font-size:13px;color:var(--muted);border-left:2px solid transparent}
+.nav-item:hover{background:var(--s2);color:var(--text)}
+.nav-item.active{background:linear-gradient(90deg,rgba(124,58,237,0.12),transparent);color:var(--purple-l);border-left-color:var(--purple-l)}
+.nav-item i{width:16px;text-align:center;font-size:14px}
+.nav-badge{margin-left:auto;background:var(--purple-d);color:var(--purple-l);font-size:10px;padding:2px 6px;border-radius:10px;font-weight:700}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 12px}
+
+/* MAIN */
+.page{display:none;padding:24px}
+.page.active{display:block}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.page-title{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:var(--text)}
+.page-subtitle{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filter-chip{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--s2);font-size:12px;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.filter-chip:hover{border-color:var(--purple);color:var(--text)}
+.filter-chip.active{background:var(--purple-d);border-color:var(--purple);color:var(--text)}
+.filter-select{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--text);font-size:12px;font-family:inherit;outline:none;cursor:pointer}
+.filter-select option{background:var(--s2)}
+
+/* TABLE */
+.anime-table{width:100%;border-collapse:collapse}
+.anime-table th{padding:10px 12px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);text-align:left;cursor:pointer;white-space:nowrap;user-select:none}
+.anime-table th:hover{color:var(--purple-l)}
+.anime-table td{padding:10px 12px;border-bottom:1px solid rgba(124,58,237,0.08);font-size:13px;vertical-align:middle}
+.anime-table tr:hover td{background:var(--s2)}
+.anime-table tr.watched-row td{border-left:3px solid var(--purple-l)}
+.anime-table tr.watching-row td{border-left:3px solid var(--gold)}
+
+.rank-num{font-family:'Orbitron',monospace;font-size:12px;color:var(--muted);width:40px;text-align:center}
+.rank-1{color:var(--gold);font-weight:700}
+.rank-2{color:#C0C0C0;font-weight:700}
+.rank-3{color:#CD7F32;font-weight:700}
+.anime-emoji{font-size:20px;width:30px;text-align:center}
+.anime-title-cell{min-width:200px}
+.anime-main-title{font-size:14px;font-weight:700;color:var(--text);cursor:pointer}
+.anime-main-title:hover{color:var(--purple-l);text-decoration:underline}
+.anime-alt-title{font-size:11px;color:var(--muted);margin-top:2px}
+.type-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:0.5px}
+.type-TV{background:rgba(59,130,246,0.15);color:#60A5FA;border:1px solid rgba(59,130,246,0.25)}
+.type-Movie{background:rgba(245,158,11,0.15);color:#FCD34D;border:1px solid rgba(245,158,11,0.25)}
+.type-OVA{background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.25)}
+.type-Special{background:rgba(239,68,68,0.15);color:#F87171;border:1px solid rgba(239,68,68,0.25)}
+.type-ONA{background:rgba(168,85,247,0.15);color:#C084FC;border:1px solid rgba(168,85,247,0.25)}
+.mal-score{font-family:'Orbitron',monospace;font-size:13px;font-weight:700}
+.score-s{color:var(--gold)}
+.score-a{color:#60A5FA}
+.score-b{color:#34D399}
+.score-c{color:var(--muted)}
+.my-score-stars{display:flex;gap:2px;align-items:center}
+.star{font-size:13px;cursor:pointer;transition:transform .1s;color:var(--muted2)}
+.star.lit{color:var(--gold)}
+.star:hover{transform:scale(1.2);color:var(--gold)}
+.status-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;font-size:12px;color:var(--muted)}
+.status-btn:hover{border-color:var(--purple-l);color:var(--purple-l)}
+.status-btn.watched{background:rgba(124,58,237,0.2);border-color:var(--purple);color:var(--purple-l)}
+.status-btn.watching{background:rgba(245,158,11,0.15);border-color:var(--gold);color:var(--gold)}
+.status-btn.want{background:rgba(16,185,129,0.1);border-color:var(--green);color:var(--green)}
+.eps-cell{font-size:12px;color:var(--muted);white-space:nowrap}
+.genre-tags{display:flex;gap:4px;flex-wrap:wrap;max-width:200px}
+.gtag{padding:2px 6px;border-radius:3px;font-size:10px;background:rgba(124,58,237,0.1);color:var(--purple-l);border:1px solid rgba(124,58,237,0.15);white-space:nowrap}
+.members-cell{font-size:12px;color:var(--muted)}
+.year-cell{font-size:12px;color:var(--muted)}
+.results-info{font-size:12px;color:var(--muted);margin-bottom:10px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.overlay.open{display:flex}
+.detail-modal{background:var(--s1);border:1px solid var(--border2);border-radius:20px;width:700px;max-width:95vw;max-height:88vh;overflow-y:auto;position:relative}
+.modal-header{padding:28px 28px 0;display:flex;gap:20px;align-items:flex-start}
+.modal-emoji-box{width:90px;height:120px;background:var(--s2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:48px;flex-shrink:0;border:1px solid var(--border)}
+.modal-info{flex:1}
+.modal-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px}
+.modal-jp-title{font-size:13px;color:var(--muted);margin-bottom:10px}
+.modal-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.modal-mal-score{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--gold);margin-bottom:6px}
+.modal-score-label{font-size:11px;color:var(--muted)}
+.modal-body{padding:24px 28px 28px}
+.modal-section-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;margin-top:18px}
+.modal-desc{font-size:14px;color:var(--text);line-height:1.8;opacity:.85}
+.modal-meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.meta-item{background:var(--s2);border-radius:10px;padding:12px;border:1px solid var(--border)}
+.meta-label{font-size:10px;color:var(--muted);margin-bottom:4px}
+.meta-val{font-size:14px;font-weight:700;color:var(--text)}
+.modal-stars-big{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.star-big{font-size:26px;cursor:pointer;transition:transform .1s;filter:grayscale(1) opacity(.3)}
+.star-big.lit{filter:none;transform:scale(1.05)}
+.modal-status-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.mstatus-btn{padding:9px 16px;border:1px solid var(--border);border-radius:8px;background:none;color:var(--muted);font-size:13px;font-family:inherit;cursor:pointer;transition:all .15s}
+.mstatus-btn:hover{border-color:var(--purple-l);color:var(--text)}
+.mstatus-btn.sel{border-color:var(--purple);background:var(--purple-d);color:var(--text)}
+.modal-save{padding:11px 28px;background:var(--purple);border:none;border-radius:10px;color:white;font-size:14px;font-weight:700;font-family:'Orbitron',monospace;letter-spacing:1px;cursor:pointer;transition:background .15s}
+.modal-save:hover{background:var(--purple-l)}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;background:var(--s3);border:1px solid var(--border);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s}
+.modal-close:hover{background:var(--s4);color:var(--text)}
+
+/* STATS */
+.stats-hero{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:18px;text-align:center}
+.stat-num{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;color:var(--purple-l);margin-bottom:4px}
+.stat-label{font-size:12px;color:var(--muted)}
+.genre-chart{display:flex;flex-direction:column;gap:8px}
+.genre-row{display:flex;align-items:center;gap:12px}
+.genre-name{font-size:13px;color:var(--muted);width:130px;flex-shrink:0}
+.genre-bar-bg{flex:1;height:8px;background:var(--s3);border-radius:4px;overflow:hidden}
+.genre-bar-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--purple-l));border-radius:4px;transition:width .6s ease}
+.genre-count{font-size:12px;color:var(--muted);width:30px;text-align:right}
+.stats-grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+.stats-card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:20px}
+.stats-card-title{font-family:'Orbitron',monospace;font-size:11px;color:var(--purple-l);letter-spacing:1.5px;margin-bottom:14px}
+.mini-list{display:flex;flex-direction:column;gap:8px}
+.mini-item{display:flex;align-items:center;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)}
+.mini-item:last-child{border:none}
+.mini-rank{font-family:'Orbitron',monospace;font-size:11px;color:var(--muted);width:20px}
+.mini-title{flex:1;color:var(--text)}
+.mini-score{color:var(--gold);font-family:'Orbitron',monospace;font-size:12px;font-weight:700}
+
+/* REC BANNER */
+.rec-banner{background:linear-gradient(135deg,var(--s1),rgba(76,29,149,.2));border:1px solid var(--border2);border-radius:16px;padding:20px 24px;margin-bottom:20px;display:flex;gap:16px;align-items:center}
+.rec-icon-big{width:52px;height:52px;background:var(--purple-d);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--purple-l);font-size:24px;flex-shrink:0}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:var(--purple-d);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--purple)}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state i{font-size:48px;margin-bottom:16px;display:block;color:var(--purple-d)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo-wrap">
+    <div class="logo-icon">RTA</div>
+    <div>
+      <div class="logo-name">RANK THE ANIME</div>
+      <div class="logo-sub">POWERED BY MAL DATA</div>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <i class="fa fa-search search-icon"></i>
+    <input class="search-input" id="globalSearch" placeholder="Search anime, movies, OVA, specials..." oninput="onSearch()">
+  </div>
+  <div class="top-stats">
+    <div class="tstat"><div class="tstat-val" id="ts-total">0</div><div class="tstat-label">Total</div></div>
+    <div class="tstat"><div class="tstat-val" id="ts-watched">0</div><div class="tstat-label">Watched</div></div>
+    <div class="tstat"><div class="tstat-val" id="ts-rated">0</div><div class="tstat-label">Rated</div></div>
+    <div class="tstat"><div class="tstat-val" id="ts-avg">—</div><div class="tstat-label">My Avg</div></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-section">Navigation</div>
+  <div class="nav-item active" onclick="showPage('discover',this)"><i class="fa fa-compass"></i>Discover All <span class="nav-badge" id="nb-all">0</span></div>
+  <div class="nav-item" onclick="showPage('mylist',this)"><i class="fa fa-list"></i>My List</div>
+  <div class="nav-item" onclick="showPage('recs',this)"><i class="fa fa-magic"></i>Recommendations <span class="nav-badge" style="background:rgba(245,158,11,.2);color:var(--gold)">AI</span></div>
+  <div class="nav-item" onclick="showPage('stats',this)"><i class="fa fa-chart-pie"></i>Statistics</div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">Type</div>
+  <div class="nav-item" onclick="filterBySidebar('type','TV',this)"><i class="fa fa-tv"></i>TV Series</div>
+  <div class="nav-item" onclick="filterBySidebar('type','Movie',this)"><i class="fa fa-film"></i>Movies</div>
+  <div class="nav-item" onclick="filterBySidebar('type','OVA',this)"><i class="fa fa-compact-disc"></i>OVA</div>
+  <div class="nav-item" onclick="filterBySidebar('type','Special',this)"><i class="fa fa-star"></i>Specials</div>
+  <div class="nav-item" onclick="filterBySidebar('type','ONA',this)"><i class="fa fa-globe"></i>ONA</div>
+  <div class="sidebar-divider"></div>
+  <div class="sidebar-section">Genre</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Action',this)"><i class="fa fa-bolt"></i>Action</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Fantasy',this)"><i class="fa fa-dragon"></i>Fantasy</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Romance',this)"><i class="fa fa-heart"></i>Romance</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Thriller',this)"><i class="fa fa-skull"></i>Thriller</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Comedy',this)"><i class="fa fa-laugh"></i>Comedy</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Sports',this)"><i class="fa fa-running"></i>Sports</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Sci-Fi',this)"><i class="fa fa-rocket"></i>Sci-Fi</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Drama',this)"><i class="fa fa-theater-masks"></i>Drama</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Horror',this)"><i class="fa fa-ghost"></i>Horror</div>
+  <div class="nav-item" onclick="filterBySidebar('genre','Historical',this)"><i class="fa fa-scroll"></i>Historical</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- DISCOVER -->
+  <div class="page active" id="page-discover">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🌐 All Anime — MAL Database</div>
+        <div class="page-subtitle">TV Series, Movies, OVAs & Specials ranked by MAL score</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="filter-select" id="sortSelect" onchange="sortTable()">
+          <option value="mal_score">MAL Score ↓</option>
+          <option value="my_score">My Score ↓</option>
+          <option value="year">Year ↓</option>
+          <option value="members">Popularity ↓</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-bar" id="typeFilters">
+      <button class="filter-chip active" onclick="filterType('all',this)">All</button>
+      <button class="filter-chip" onclick="filterType('TV',this)">📺 TV</button>
+      <button class="filter-chip" onclick="filterType('Movie',this)">🎬 Movies</button>
+      <button class="filter-chip" onclick="filterType('OVA',this)">💿 OVA</button>
+      <button class="filter-chip" onclick="filterType('Special',this)">✨ Specials</button>
+      <button class="filter-chip" onclick="filterType('ONA',this)">🌐 ONA</button>
+    </div>
+    <div class="results-info" id="resultsInfo"></div>
+    <div style="overflow-x:auto">
+      <table class="anime-table" id="mainTable">
+        <thead>
+          <tr>
+            <th onclick="sortBy('rank')">#</th>
+            <th></th>
+            <th onclick="sortBy('name')">Title</th>
+            <th onclick="sortBy('type')">Type</th>
+            <th onclick="sortBy('mal_score')">MAL ⭐</th>
+            <th>My Rating</th>
+            <th onclick="sortBy('year')">Year</th>
+            <th>Episodes</th>
+            <th>Genres</th>
+            <th onclick="sortBy('members')">Members</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="mainTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MY LIST -->
+  <div class="page" id="page-mylist">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📋 My List</div>
+        <div class="page-subtitle">Everything you've watched, are watching, or plan to watch</div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-chip active" onclick="filterMyList('all',this)">All</button>
+      <button class="filter-chip" onclick="filterMyList('watched',this)">✅ Completed</button>
+      <button class="filter-chip" onclick="filterMyList('watching',this)">▶️ Watching</button>
+      <button class="filter-chip" onclick="filterMyList('want',this)">🔖 Plan to Watch</button>
+      <button class="filter-chip" onclick="filterMyList('dropped',this)">❌ Dropped</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="anime-table" id="myListTable">
+        <thead>
+          <tr>
+            <th>#</th><th></th><th>Title</th><th>Type</th><th>MAL ⭐</th><th>My Rating</th><th>Year</th><th>Episodes</th><th>Genres</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="myListTbody"></tbody>
+      </table>
+    </div>
+    <div id="myListEmpty" class="empty-state" style="display:none">
+      <i class="fa fa-bookmark"></i>
+      <p>No entries in this list yet</p>
+    </div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div class="page" id="page-recs">
+    <div class="page-header">
+      <div class="page-title">✨ Recommendations</div>
+    </div>
+    <div class="rec-banner">
+      <div class="rec-icon-big"><i class="fa fa-magic"></i></div>
+      <div>
+        <strong style="font-size:16px;font-weight:700;display:block;margin-bottom:4px">Personal Taste Analysis</strong>
+        <span id="recAnalysis" style="font-size:13px;color:var(--muted)">Rate at least 3 anime (7+) to get personalized recommendations!</span>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="anime-table" id="recsTable">
+        <thead>
+          <tr>
+            <th>#</th><th></th><th>Title</th><th>Type</th><th>MAL ⭐</th><th>Year</th><th>Episodes</th><th>Genres</th><th>Why?</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="recsTbody"></tbody>
+      </table>
+    </div>
+    <div id="recsEmpty" class="empty-state" style="display:none">
+      <i class="fa fa-magic"></i>
+      <p>Rate some anime to get personalized recommendations!</p>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="page" id="page-stats">
+    <div class="page-header">
+      <div class="page-title">📊 Statistics</div>
+    </div>
+    <div class="stats-hero" id="statsHero"></div>
+    <div class="stats-grid2">
+      <div class="stats-card">
+        <div class="stats-card-title">Top Rated by Me</div>
+        <div class="mini-list" id="topRatedByMe"></div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-title">Genres Watched</div>
+        <div class="genre-chart" id="genreChart"></div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-title">Anime by Decade</div>
+        <div class="genre-chart" id="yearChart"></div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-title">Most Popular — Not Yet Watched</div>
+        <div class="mini-list" id="topUnwatched"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="detail-modal" id="detailModal">
+    <button class="modal-close" onclick="document.getElementById('overlay').classList.remove('open')"><i class="fa fa-times"></i></button>
+    <div class="modal-header">
+      <div class="modal-emoji-box" id="mEmoji"></div>
+      <div class="modal-info">
+        <div class="modal-title" id="mTitle"></div>
+        <div class="modal-jp-title" id="mJpTitle"></div>
+        <div class="modal-badges" id="mBadges"></div>
+        <div class="modal-mal-score" id="mMalScore"></div>
+        <div class="modal-score-label">MAL Score (out of 10)</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-meta-grid" id="mMeta"></div>
+      <div id="mDescSection" style="display:none">
+        <div class="modal-section-title">Synopsis</div>
+        <div class="modal-desc" id="mDesc"></div>
+      </div>
+      <div class="modal-section-title">My Rating (out of 10)</div>
+      <div class="modal-stars-big" id="mStars"></div>
+      <div class="modal-section-title">Watch Status</div>
+      <div class="modal-status-row" id="mStatusRow"></div>
+      <button class="modal-save" onclick="saveModal()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB = [
+  // TOP TV SERIES
+  {id:1,  name:"Sousou no Frieren",               jpName:"葬送のフリーレン",             type:"TV",     year:2023, eps:28,  mal:9.27, members:1402870, genre:["Fantasy","Adventure","Drama"],      emoji:"🌿", desc:"Elven mage Frieren survived her party after defeating the Demon King. Now she embarks on a journey to understand what life means to humans."},
+  {id:2,  name:"Fullmetal Alchemist: Brotherhood", jpName:"鋼の錬金術師 BROTHERHOOD",   type:"TV",     year:2009, eps:64,  mal:9.11, members:3662551, genre:["Action","Fantasy","Adventure"],     emoji:"🔮", desc:"Two brothers search for the Philosopher's Stone after a failed attempt to revive their mother leaves them in damaged physical forms."},
+  {id:3,  name:"Steins;Gate",                      jpName:"シュタインズ・ゲート",         type:"TV",     year:2011, eps:24,  mal:9.07, members:2798269, genre:["Sci-Fi","Thriller","Drama"],        emoji:"⏰", desc:"A university student discovers time travel and must use it to stop a sinister organization — but every change ripples through time."},
+  {id:4,  name:"Gintama° (2015)",                  jpName:"銀魂°",                       type:"TV",     year:2015, eps:51,  mal:9.05, members:689113,  genre:["Comedy","Action","Sci-Fi"],         emoji:"⚔️"},
+  {id:5,  name:"Attack on Titan: Season 3 Part 2", jpName:"進撃の巨人 Season 3 Part 2", type:"TV",     year:2019, eps:10,  mal:9.05, members:2574427, genre:["Action","Fantasy","Thriller"],      emoji:"💥", desc:"The heroes learn the truth behind the walls and the nature of the titans."},
+  {id:6,  name:"Hunter x Hunter (2011)",           jpName:"HUNTER×HUNTER",              type:"TV",     year:2011, eps:148, mal:9.03, members:3167798, genre:["Action","Adventure","Fantasy"],     emoji:"🦊", desc:"Gon Freecss aspires to become a Hunter to find his missing father. With friends made along the way, he faces increasingly dangerous trials."},
+  {id:7,  name:"Gintama' (2011)",                  jpName:"銀魂'",                       type:"TV",     year:2011, eps:51,  mal:9.02, members:610908,  genre:["Comedy","Action","Sci-Fi"],         emoji:"🌟"},
+  {id:8,  name:"Bleach: Thousand-Year Blood War",  jpName:"BLEACH 千年血戦篇",           type:"TV",     year:2022, eps:13,  mal:8.98, members:697386,  genre:["Action","Fantasy"],                 emoji:"⚰️"},
+  {id:9,  name:"Kaguya-sama: Ultra Romantic",      jpName:"かぐや様は告らせたい",         type:"TV",     year:2022, eps:13,  mal:8.96, members:1102262, genre:["Romance","Comedy"],                 emoji:"💕"},
+  {id:10, name:"Fruits Basket: The Final",         jpName:"フルーツバスケット",            type:"TV",     year:2021, eps:13,  mal:8.94, members:559549,  genre:["Romance","Drama","Fantasy"],        emoji:"🍊"},
+  {id:11, name:"Clannad: After Story",             jpName:"CLANNAD After Story",         type:"TV",     year:2008, eps:24,  mal:8.93, members:1281190, genre:["Drama","Romance","Fantasy"],        emoji:"🌸", desc:"A deeply emotional continuation of Tomoya and Nagisa's story into married life, family, and irreversible loss."},
+  {id:12, name:"Gintama (2006)",                   jpName:"銀魂",                         type:"TV",     year:2006, eps:201, mal:8.93, members:1150485, genre:["Comedy","Action","Sci-Fi"],         emoji:"🍣"},
+  {id:13, name:"Code Geass R2",                    jpName:"コードギアス R2",              type:"TV",     year:2008, eps:25,  mal:8.92, members:1945185, genre:["Sci-Fi","Action","Thriller"],       emoji:"♟️"},
+  {id:14, name:"The Apothecary Diaries S2",        jpName:"薬屋のひとりごと 第2期",       type:"TV",     year:2025, eps:24,  mal:8.91, members:485796,  genre:["Mystery","Drama","Romance"],        emoji:"🧪"},
+  {id:15, name:"Code Geass",                       jpName:"コードギアス",                 type:"TV",     year:2006, eps:25,  mal:8.89, members:2652000, genre:["Sci-Fi","Action","Thriller"],       emoji:"🎭", desc:"Lelouch vi Britannia gains a magical power and leads a revolution against the empire."},
+  {id:16, name:"Monster",                          jpName:"MONSTER",                     type:"TV",     year:2004, eps:74,  mal:8.89, members:1281690, genre:["Thriller","Drama","Psychological"],  emoji:"👁️", desc:"A German surgeon hunts down a child he once saved, who has become a serial killer."},
+  {id:17, name:"Mob Psycho 100 II",                jpName:"モブサイコ100 II",             type:"TV",     year:2019, eps:13,  mal:8.87, members:874528,  genre:["Action","Comedy","Supernatural"],   emoji:"🌀"},
+  {id:18, name:"Vinland Saga Season 2",            jpName:"ヴィンランド・サガ 2期",        type:"TV",     year:2023, eps:24,  mal:8.82, members:802571,  genre:["Action","Historical","Drama"],      emoji:"🛡️"},
+  {id:19, name:"Demon Slayer: Entertainment District", jpName:"遊郭編",                  type:"TV",     year:2021, eps:11,  mal:8.89, members:1500000, genre:["Action","Fantasy"],                 emoji:"🎭"},
+  {id:20, name:"Hajime no Ippo",                   jpName:"はじめの一歩",                 type:"TV",     year:2000, eps:75,  mal:8.78, members:673244,  genre:["Sports","Drama"],                   emoji:"🥊"},
+  {id:21, name:"Attack on Titan: The Final Season",jpName:"進撃の巨人 The Final Season", type:"TV",     year:2020, eps:16,  mal:8.78, members:2223592, genre:["Action","Fantasy","Thriller"],      emoji:"💀"},
+  {id:22, name:"Attack on Titan",                  jpName:"進撃の巨人",                   type:"TV",     year:2013, eps:25,  mal:8.57, members:4327121, genre:["Action","Fantasy","Thriller"],      emoji:"⚔️", desc:"Humanity fights for survival behind enormous walls against monstrous Titans."},
+  {id:23, name:"Death Note",                       jpName:"デスノート",                    type:"TV",     year:2006, eps:37,  mal:8.62, members:4266547, genre:["Thriller","Psychological","Fantasy"],emoji:"📓", desc:"A genius student finds a supernatural notebook that kills anyone whose name is written in it."},
+  {id:24, name:"One Piece",                        jpName:"ワンピース",                    type:"TV",     year:1999, eps:1122,mal:8.70, members:2200000, genre:["Action","Adventure","Comedy"],      emoji:"🏴‍☠️"},
+  {id:25, name:"Naruto: Shippuden",               jpName:"ナルト 疾風伝",                 type:"TV",     year:2007, eps:500, mal:8.23, members:2200000, genre:["Action","Fantasy","Adventure"],     emoji:"🌀"},
+  {id:26, name:"My Hero Academia",                 jpName:"僕のヒーローアカデミア",         type:"TV",     year:2016, eps:113, mal:7.95, members:2100000, genre:["Action","Sports"],                  emoji:"💥"},
+  {id:27, name:"Haikyuu!!",                        jpName:"ハイキュー!!",                  type:"TV",     year:2014, eps:85,  mal:8.44, members:1890000, genre:["Sports","Comedy","Drama"],          emoji:"🏐"},
+  {id:28, name:"Re:Zero",                          jpName:"Re:ゼロから始める異世界生活",   type:"TV",     year:2016, eps:25,  mal:8.25, members:1750000, genre:["Fantasy","Thriller","Romance"],     emoji:"🔄"},
+  {id:29, name:"Tengen Toppa Gurren Lagann",       jpName:"天元突破グレンラガン",           type:"TV",     year:2007, eps:27,  mal:8.64, members:1755994, genre:["Action","Sci-Fi","Adventure"],     emoji:"🌀", desc:"Simon and Yoko fight against tyrannical rulers and discover the true power of human will."},
+  {id:30, name:"Neon Genesis Evangelion",          jpName:"新世紀エヴァンゲリオン",         type:"TV",     year:1995, eps:26,  mal:8.33, members:1500000, genre:["Sci-Fi","Psychological","Action"],  emoji:"🤖"},
+  {id:31, name:"One Punch Man",                    jpName:"ワンパンマン",                  type:"TV",     year:2015, eps:12,  mal:8.55, members:2300000, genre:["Action","Comedy","Sci-Fi"],         emoji:"👊"},
+  {id:32, name:"Cowboy Bebop",                     jpName:"カウボーイビバップ",             type:"TV",     year:1998, eps:26,  mal:8.75, members:1600000, genre:["Sci-Fi","Action","Drama"],          emoji:"🚀", desc:"A crew of bounty hunters roams space, each haunted by a painful past."},
+  {id:33, name:"Your Lie in April",                jpName:"四月は君の嘘",                  type:"TV",     year:2014, eps:22,  mal:8.64, members:1650000, genre:["Drama","Romance","Music"],          emoji:"🎵", desc:"A prodigy pianist who lost his ability to hear music meets a violinist who changes his life."},
+  {id:34, name:"Vinland Saga",                     jpName:"ヴィンランド・サガ",             type:"TV",     year:2019, eps:24,  mal:8.72, members:1100000, genre:["Action","Historical","Drama"],      emoji:"⚓"},
+  {id:35, name:"Chainsaw Man",                     jpName:"チェンソーマン",                 type:"TV",     year:2022, eps:12,  mal:8.56, members:1600000, genre:["Action","Fantasy","Horror"],        emoji:"🪚"},
+  {id:36, name:"Spy x Family",                     jpName:"SPY×FAMILY",                  type:"TV",     year:2022, eps:25,  mal:8.43, members:1900000, genre:["Action","Comedy","Adventure"],      emoji:"🕵️"},
+  {id:37, name:"Oshi no Ko",                       jpName:"【推しの子】",                  type:"TV",     year:2023, eps:11,  mal:8.54, members:1032889, genre:["Drama","Thriller","Romance"],       emoji:"⭐"},
+  {id:38, name:"Mob Psycho 100",                   jpName:"モブサイコ100",                 type:"TV",     year:2016, eps:12,  mal:8.51, members:1200000, genre:["Action","Comedy","Supernatural"],   emoji:"🌀"},
+  {id:39, name:"Violet Evergarden",               jpName:"ヴァイオレット・エヴァーガーデン",type:"TV",     year:2018, eps:13,  mal:8.55, members:1200000, genre:["Drama","Fantasy","Sci-Fi"],         emoji:"📜"},
+  {id:40, name:"Cyberpunk: Edgerunners",          jpName:"サイバーパンク エッジランナーズ", type:"TV",     year:2022, eps:10,  mal:8.64, members:1350000, genre:["Sci-Fi","Action","Drama"],          emoji:"🔴"},
+  {id:41, name:"Solo Leveling",                   jpName:"俺だけレベルアップな件",          type:"TV",     year:2024, eps:12,  mal:8.40, members:1600000, genre:["Action","Fantasy","Adventure"],     emoji:"🗡️"},
+  {id:42, name:"Dandadan",                         jpName:"ダンダダン",                    type:"TV",     year:2024, eps:12,  mal:8.58, members:1100000, genre:["Comedy","Supernatural","Action"],   emoji:"👻"},
+  {id:43, name:"JoJo's Bizarre Adventure",         jpName:"ジョジョの奇妙な冒険",           type:"TV",     year:2012, eps:26,  mal:8.04, members:1200000, genre:["Action","Adventure","Supernatural"],emoji:"💫"},
+  {id:44, name:"Tokyo Ghoul",                      jpName:"東京喰種",                       type:"TV",     year:2014, eps:12,  mal:7.78, members:2000000, genre:["Action","Horror","Thriller"],       emoji:"👁️"},
+  {id:45, name:"That Time I Got Reincarnated as a Slime", jpName:"転スラ",              type:"TV",     year:2018, eps:24,  mal:8.11, members:1450000, genre:["Fantasy","Adventure","Comedy"],     emoji:"💧"},
+  {id:46, name:"Overlord",                         jpName:"オーバーロード",                 type:"TV",     year:2015, eps:13,  mal:7.90, members:1745807, genre:["Fantasy","Adventure","Action"],     emoji:"💀"},
+  {id:47, name:"Demon Slayer: Swordsmith Village", jpName:"刀鍛冶の里編",                  type:"TV",     year:2023, eps:11,  mal:8.72, members:1200000, genre:["Action","Fantasy"],                 emoji:"⚒️"},
+  {id:48, name:"Demon Slayer",                     jpName:"鬼滅の刃",                       type:"TV",     year:2019, eps:26,  mal:8.55, members:3101000, genre:["Action","Fantasy","Historical"],    emoji:"🗡️"},
+  {id:49, name:"Yu Yu Hakusho",                   jpName:"幽☆遊☆白書",                   type:"TV",     year:1992, eps:112, mal:8.44, members:700000,  genre:["Action","Supernatural","Adventure"], emoji:"🔥"},
+  {id:50, name:"Dragon Ball Z",                   jpName:"ドラゴンボールZ",                type:"TV",     year:1989, eps:291, mal:8.16, members:1100000, genre:["Action","Adventure","Comedy"],      emoji:"🐉"},
+  {id:51, name:"Bleach",                           jpName:"BLEACH",                       type:"TV",     year:2004, eps:366, mal:7.89, members:1700000, genre:["Action","Adventure","Comedy"],      emoji:"⚔️"},
+  {id:52, name:"Naruto",                           jpName:"NARUTO",                       type:"TV",     year:2002, eps:220, mal:7.98, members:1800000, genre:["Action","Fantasy","Adventure"],     emoji:"🍜"},
+  {id:53, name:"Fairy Tail",                      jpName:"フェアリーテイル",                type:"TV",     year:2009, eps:175, mal:7.73, members:1300000, genre:["Action","Fantasy","Adventure"],     emoji:"🔥"},
+  {id:54, name:"Toradora!",                        jpName:"とらドラ!",                      type:"TV",     year:2008, eps:25,  mal:8.11, members:1500000, genre:["Romance","Comedy","Drama"],         emoji:"🐯"},
+  {id:55, name:"Anohana",                          jpName:"あの花",                         type:"TV",     year:2011, eps:11,  mal:8.37, members:1400000, genre:["Drama","Supernatural","Romance"],   emoji:"🌻"},
+  {id:56, name:"No Game No Life",                 jpName:"ノーゲーム・ノーライフ",          type:"TV",     year:2014, eps:12,  mal:8.08, members:1600000, genre:["Fantasy","Comedy","Adventure"],     emoji:"♟️"},
+  {id:57, name:"Konosuba",                         jpName:"この素晴らしい世界に祝福を!",    type:"TV",     year:2016, eps:10,  mal:8.20, members:1500000, genre:["Comedy","Fantasy","Adventure"],     emoji:"💧"},
+  {id:58, name:"Berserk (1997)",                  jpName:"ベルセルク",                     type:"TV",     year:1997, eps:25,  mal:8.65, members:900000,  genre:["Action","Adventure","Fantasy"],     emoji:"⚔️"},
+  {id:59, name:"Mushishi",                         jpName:"蟲師",                           type:"TV",     year:2005, eps:26,  mal:8.68, members:600000,  genre:["Supernatural","Adventure","Mystery"],emoji:"🍄"},
+  {id:60, name:"Ping Pong the Animation",          jpName:"ピンポン THE ANIMATION",         type:"TV",     year:2014, eps:11,  mal:8.61, members:380000,  genre:["Sports","Drama","Psychological"],   emoji:"🏓"},
+  {id:61, name:"March Comes in Like a Lion",      jpName:"3月のライオン",                  type:"TV",     year:2016, eps:22,  mal:8.52, members:380000,  genre:["Sports","Drama"],                   emoji:"🦁"},
+  {id:62, name:"Parasyte",                         jpName:"寄生獣",                          type:"TV",     year:2014, eps:24,  mal:8.36, members:1100000, genre:["Sci-Fi","Thriller","Action"],       emoji:"🦠"},
+  {id:63, name:"Samurai Champloo",                jpName:"サムライチャンプルー",              type:"TV",     year:2004, eps:26,  mal:8.48, members:1100000, genre:["Action","Historical","Adventure"],  emoji:"🎋"},
+  {id:64, name:"Rurouni Kenshin",                 jpName:"るろうに剣心",                   type:"TV",     year:1996, eps:94,  mal:8.30, members:750000,  genre:["Action","Historical","Romance"],    emoji:"🗡️"},
+  {id:65, name:"Bakemonogatari",                  jpName:"化物語",                          type:"TV",     year:2009, eps:15,  mal:8.32, members:1485031, genre:["Fantasy","Romance","Mystery"],      emoji:"🦀"},
+  {id:66, name:"Black Clover",                    jpName:"ブラッククローバー",               type:"TV",     year:2017, eps:170, mal:8.07, members:900000,  genre:["Action","Fantasy"],                 emoji:"🍀"},
+  {id:67, name:"Assassination Classroom",         jpName:"暗殺教室",                        type:"TV",     year:2015, eps:22,  mal:8.06, members:1200000, genre:["Action","Comedy","Drama"],          emoji:"🟡"},
+  {id:68, name:"Noragami",                         jpName:"ノラガミ",                        type:"TV",     year:2014, eps:12,  mal:7.96, members:1000000, genre:["Action","Supernatural","Adventure"], emoji:"⛩️"},
+  {id:69, name:"K-On!",                           jpName:"けいおん!",                       type:"TV",     year:2009, eps:13,  mal:8.04, members:1100000, genre:["Comedy","Music","Slice of Life"],   emoji:"🎸"},
+  {id:70, name:"Natsume's Book of Friends",       jpName:"夏目友人帳",                      type:"TV",     year:2008, eps:13,  mal:8.26, members:550000,  genre:["Supernatural","Mystery","Slice of Life"],emoji:"🐱"},
+  {id:71, name:"Fullmetal Alchemist (2003)",      jpName:"鋼の錬金術師",                   type:"TV",     year:2003, eps:51,  mal:8.12, members:1100000, genre:["Action","Fantasy","Adventure"],     emoji:"⚗️"},
+  {id:72, name:"Kakegurui",                        jpName:"賭ケグルイ",                      type:"TV",     year:2017, eps:12,  mal:7.27, members:1000000, genre:["Thriller","Psychological","Drama"],  emoji:"🃏"},
+  {id:73, name:"Dragon Ball",                     jpName:"ドラゴンボール",                   type:"TV",     year:1986, eps:153, mal:8.08, members:900000,  genre:["Action","Adventure","Comedy"],      emoji:"🐉"},
+  {id:74, name:"Mushishi Zoku Shou",              jpName:"蟲師 続章",                       type:"TV",     year:2014, eps:10,  mal:8.67, members:280000,  genre:["Supernatural","Adventure","Mystery"],emoji:"🌿"},
+  {id:75, name:"3-gatsu no Lion S2",              jpName:"3月のライオン第2シリーズ",         type:"TV",     year:2017, eps:22,  mal:8.90, members:434552,  genre:["Drama","Sports"],                   emoji:"♟️"},
+  {id:76, name:"Sk8 the Infinity",                jpName:"SK∞ エスケーエイト",              type:"TV",     year:2021, eps:12,  mal:8.22, members:430000,  genre:["Sports","Adventure"],               emoji:"🛹"},
+  {id:77, name:"Sword Art Online",               jpName:"ソードアート・オンライン",         type:"TV",     year:2012, eps:25,  mal:7.24, members:2050000, genre:["Action","Fantasy","Romance"],       emoji:"🔹"},
+  {id:78, name:"My Hero Academia: Final Season",  jpName:"僕のヒーローアカデミア 最終章",    type:"TV",     year:2025, eps:11,  mal:8.88, members:200714,  genre:["Action","Sports"],                  emoji:"💥"},
+  {id:79, name:"Frieren Season 2",               jpName:"葬送のフリーレン 第2期",          type:"TV",     year:2026, eps:10,  mal:8.97, members:475516,  genre:["Fantasy","Adventure","Drama"],      emoji:"🌿"},
+
+  // MOVIES
+  {id:101,name:"Chainsaw Man: Reze Arc",          jpName:"チェンソーマン リゼ篇",           type:"Movie",  year:2025, eps:1,   mal:9.17, members:297405,  genre:["Action","Horror","Romance"],        emoji:"🪚", desc:"Denji meets Reze, a mysterious girl who turns out to be a bomb devil. Grossed over $175M worldwide."},
+  {id:102,name:"Gintama: The Final",              jpName:"銀魂 THE FINAL",                 type:"Movie",  year:2021, eps:1,   mal:9.05, members:177325,  genre:["Comedy","Action","Drama"],          emoji:"🌸"},
+  {id:103,name:"A Silent Voice",                  jpName:"聲の形",                         type:"Movie",  year:2016, eps:1,   mal:8.93, members:2549806, genre:["Drama","Romance"],                  emoji:"🦋", desc:"A boy who bullied a deaf girl tries to make amends years later."},
+  {id:104,name:"Violet Evergarden Movie",         jpName:"ヴァイオレット・エヴァーガーデン 劇場版",type:"Movie",year:2020, eps:1,  mal:8.84, members:704278,  genre:["Drama","Fantasy"],                  emoji:"📜"},
+  {id:105,name:"AoT: The Last Attack",            jpName:"進撃の巨人 最後の作戦",            type:"Movie",  year:2023, eps:1,   mal:8.83, members:600000,  genre:["Action","Fantasy","Thriller"],      emoji:"⚔️"},
+  {id:106,name:"Your Name.",                      jpName:"君の名は。",                      type:"Movie",  year:2016, eps:1,   mal:8.83, members:2965480, genre:["Romance","Fantasy","Drama"],        emoji:"🌠", desc:"Two teenagers swap bodies in their dreams and fall in love without ever meeting."},
+  {id:107,name:"Demon Slayer: Infinity Castle",   jpName:"無限城編",                        type:"Movie",  year:2025, eps:1,   mal:9.08, members:800000,  genre:["Action","Fantasy"],                 emoji:"🏯", desc:"The highest-grossing anime film of 2025."},
+  {id:108,name:"Kizumonogatari III",              jpName:"傷物語III 冷血篇",                type:"Movie",  year:2017, eps:1,   mal:8.78, members:503025,  genre:["Supernatural","Action","Romance"],   emoji:"🦀"},
+  {id:109,name:"Princess Mononoke",               jpName:"もののけ姫",                      type:"Movie",  year:1997, eps:1,   mal:8.67, members:1373422, genre:["Adventure","Fantasy","Action"],     emoji:"🐺", desc:"A cursed prince ventures into uncharted lands and finds himself between humanity and nature."},
+  {id:110,name:"The First Slam Dunk",             jpName:"THE FIRST SLAM DUNK",            type:"Movie",  year:2022, eps:1,   mal:8.71, members:76423,   genre:["Sports","Drama"],                   emoji:"🏀"},
+  {id:111,name:"Spirited Away",                   jpName:"千と千尋の神隠し",                 type:"Movie",  year:2001, eps:1,   mal:8.77, members:1600000, genre:["Adventure","Fantasy","Drama"],      emoji:"♨️", desc:"A girl enters a world of spirits and must work to free her parents who have been turned into pigs."},
+  {id:112,name:"Howl's Moving Castle",            jpName:"ハウルの動く城",                   type:"Movie",  year:2004, eps:1,   mal:8.66, members:1350000, genre:["Fantasy","Romance","Adventure"],    emoji:"🏰"},
+  {id:113,name:"Grave of the Fireflies",          jpName:"火垂るの墓",                      type:"Movie",  year:1988, eps:1,   mal:8.54, members:761620,  genre:["Historical","Drama"],               emoji:"🌿", desc:"Two Japanese children struggle to survive during WWII after their mother is killed in an air raid."},
+  {id:114,name:"Perfect Blue",                    jpName:"パーフェクトブルー",               type:"Movie",  year:1998, eps:1,   mal:8.55, members:814425,  genre:["Psychological","Horror","Thriller"],emoji:"🎤", desc:"A pop singer turned actress begins losing touch with reality."},
+  {id:115,name:"Wolf Children",                   jpName:"おおかみこどもの雨と雪",            type:"Movie",  year:2012, eps:1,   mal:8.56, members:864630,  genre:["Fantasy","Drama","Slice of Life"],  emoji:"🐺"},
+  {id:116,name:"Weathering With You",             jpName:"天気の子",                         type:"Movie",  year:2019, eps:1,   mal:8.27, members:1124217, genre:["Fantasy","Romance","Drama"],        emoji:"⛅"},
+  {id:117,name:"My Neighbor Totoro",              jpName:"となりのトトロ",                   type:"Movie",  year:1988, eps:1,   mal:8.60, members:1050000, genre:["Adventure","Fantasy","Slice of Life"],emoji:"🌳"},
+  {id:118,name:"Nausicaä of the Valley",          jpName:"風の谷のナウシカ",                 type:"Movie",  year:1984, eps:1,   mal:8.36, members:412360,  genre:["Sci-Fi","Adventure","Fantasy"],     emoji:"🌬️"},
+  {id:119,name:"Akira",                           jpName:"AKIRA",                          type:"Movie",  year:1988, eps:1,   mal:8.10, members:900000,  genre:["Sci-Fi","Action","Psychological"],  emoji:"🛵", desc:"In a ruined 2019 Tokyo, a boy with supernatural powers threatens the entire world."},
+  {id:120,name:"Ghost in the Shell (1995)",       jpName:"攻殻機動隊",                       type:"Movie",  year:1995, eps:1,   mal:8.29, members:900000,  genre:["Sci-Fi","Action","Psychological"],  emoji:"🤖"},
+  {id:121,name:"Dragon Ball Super: Broly",        jpName:"ドラゴンボール超 ブロリー",         type:"Movie",  year:2018, eps:1,   mal:8.21, members:466683,  genre:["Action","Adventure"],               emoji:"💪"},
+  {id:122,name:"One Piece Film: Red",             jpName:"ONE PIECE FILM RED",              type:"Movie",  year:2022, eps:1,   mal:8.26, members:600000,  genre:["Action","Adventure","Music"],       emoji:"🎵"},
+  {id:123,name:"Demon Slayer: Mugen Train",       jpName:"鬼滅の刃 無限列車編",              type:"Movie",  year:2020, eps:1,   mal:8.31, members:1800000, genre:["Action","Fantasy"],                 emoji:"🚂"},
+  {id:124,name:"Paprika",                         jpName:"パプリカ",                         type:"Movie",  year:2006, eps:1,   mal:8.04, members:607599,  genre:["Sci-Fi","Psychological","Fantasy"],  emoji:"🌶️"},
+  {id:125,name:"Tokyo Godfathers",                jpName:"東京ゴッドファーザーズ",            type:"Movie",  year:2003, eps:1,   mal:8.29, members:329740,  genre:["Drama","Comedy"],                   emoji:"🎄"},
+  {id:126,name:"Millennium Actress",              jpName:"千年女優",                         type:"Movie",  year:2001, eps:1,   mal:8.33, members:220000,  genre:["Drama","Romance"],                  emoji:"🎬"},
+  {id:127,name:"Fate/stay night: Heaven's Feel III",jpName:"劇場版 Fate HF III",           type:"Movie",  year:2020, eps:1,   mal:8.63, members:404186,  genre:["Action","Fantasy","Romance"],       emoji:"🌸"},
+  {id:128,name:"Kizumonogatari I",                jpName:"傷物語I 鉄血篇",                  type:"Movie",  year:2016, eps:1,   mal:8.60, members:510000,  genre:["Supernatural","Action"],            emoji:"🔥"},
+  {id:129,name:"The Disappearance of Haruhi Suzumiya",jpName:"涼宮ハルヒの消失",           type:"Movie",  year:2010, eps:1,   mal:8.59, members:646951,  genre:["Sci-Fi","Mystery","Drama"],          emoji:"❄️"},
+  {id:130,name:"End of Evangelion",               jpName:"新世紀エヴァンゲリオン劇場版 Air", type:"Movie",  year:1997, eps:1,   mal:8.58, members:680000,  genre:["Sci-Fi","Psychological","Horror"],   emoji:"🌊"},
+  {id:131,name:"Evangelion: 3.0+1.0 Thrice Upon a Time",jpName:"シン・エヴァ",            type:"Movie",  year:2021, eps:1,   mal:8.76, members:520000,  genre:["Sci-Fi","Psychological","Action"],  emoji:"🤖"},
+  {id:132,name:"Gintama Movie 2",                 jpName:"銀魂 完結篇",                     type:"Movie",  year:2013, eps:1,   mal:8.89, members:258835,  genre:["Comedy","Action","Drama"],          emoji:"⚔️"},
+  {id:133,name:"Anohana Movie",                   jpName:"あの日見た花 劇場版",              type:"Movie",  year:2013, eps:1,   mal:8.30, members:310000,  genre:["Drama","Supernatural","Romance"],   emoji:"🌻"},
+  {id:134,name:"Kimi no Na wa. (Your Name)",      jpName:"君の名は",                        type:"Movie",  year:2016, eps:1,   mal:8.83, members:2965480, genre:["Romance","Fantasy","Drama"],        emoji:"✨"},
+  {id:135,name:"Chainsaw Man Reze Arc",           jpName:"チェンソーマン リゼ篇",            type:"Movie",  year:2025, eps:1,   mal:9.17, members:297405,  genre:["Action","Horror","Romance"],        emoji:"🔪"},
+
+  // OVAs
+  {id:201,name:"Legend of the Galactic Heroes",   jpName:"銀河英雄伝説",                    type:"OVA",    year:1988, eps:110, mal:9.02, members:360108,  genre:["Sci-Fi","Action","Drama"],          emoji:"🌌", desc:"An epic space opera following two rival empires locked in a 150-year stalemate."},
+  {id:202,name:"Rurouni Kenshin: Trust & Betrayal",jpName:"るろうに剣心 追憶篇",            type:"OVA",    year:1999, eps:4,   mal:8.69, members:291806,  genre:["Action","Historical","Romance"],    emoji:"🗡️"},
+  {id:203,name:"AoT: No Regrets",                 jpName:"進撃の巨人 悔いなき選択",          type:"OVA",    year:2014, eps:2,   mal:8.42, members:560855,  genre:["Action","Fantasy","Drama"],         emoji:"⚔️"},
+  {id:204,name:"Kamisama Hajimemashita: Kako-hen",jpName:"神様はじめました",                type:"OVA",    year:2015, eps:4,   mal:8.41, members:183960,  genre:["Romance","Supernatural","Comedy"],  emoji:"🦊"},
+  {id:205,name:"Hellsing Ultimate",               jpName:"HELLSING ULTIMATE",              type:"OVA",    year:2006, eps:10,  mal:8.34, members:1011781, genre:["Action","Supernatural","Horror"],   emoji:"🧛"},
+  {id:206,name:"Gundam: The Origin",              jpName:"機動戦士ガンダム THE ORIGIN",     type:"OVA",    year:2015, eps:6,   mal:8.29, members:90000,   genre:["Sci-Fi","Action","Drama"],          emoji:"🤖"},
+  {id:207,name:"Gintama: Aizome Kaori-hen",       jpName:"銀魂 藍染香篇",                   type:"OVA",    year:2016, eps:2,   mal:8.38, members:92587,   genre:["Comedy","Action"],                  emoji:"🌺"},
+  {id:208,name:"Black Lagoon: Roberta's Blood Trail",jpName:"ブラックラグーン ロベルタの血戦",type:"OVA",  year:2010, eps:5,   mal:8.37, members:260000,  genre:["Action","Crime","Drama"],           emoji:"🔫"},
+  {id:209,name:"One Piece Fan Letter",            jpName:"ONE PIECE FAN LETTER",            type:"OVA",    year:2024, eps:1,   mal:8.55, members:500000,  genre:["Adventure","Drama"],                emoji:"📜", desc:"A 25th anniversary OVA set after the Paramount War. United fans and non-fans alike."},
+  {id:210,name:"FLCL",                            jpName:"フリクリ",                        type:"OVA",    year:2000, eps:6,   mal:8.10, members:400000,  genre:["Sci-Fi","Action","Comedy"],         emoji:"🛵"},
+  {id:211,name:"Golden Boy",                      jpName:"ゴールデンボーイ",                 type:"OVA",    year:1995, eps:6,   mal:7.84, members:240000,  genre:["Comedy"],                           emoji:"🚲"},
+  {id:212,name:"JoJo's Bizarre Adventure OVA",   jpName:"ジョジョの奇妙な冒険 OVA",         type:"OVA",    year:1993, eps:6,   mal:7.62, members:175000,  genre:["Action","Supernatural","Adventure"], emoji:"💫"},
+  {id:213,name:"Natsume: One Snowy Day",          jpName:"夏目友人帳 一雪の日",              type:"OVA",    year:2014, eps:1,   mal:8.33, members:86730,   genre:["Supernatural","Drama"],             emoji:"❄️"},
+  {id:214,name:"Berserk: Golden Age Arc I",       jpName:"ベルセルク 黄金時代篇 I",          type:"Movie",  year:2012, eps:1,   mal:7.99, members:420000,  genre:["Action","Fantasy","Adventure"],     emoji:"⚔️"},
+  {id:215,name:"Initial D Extra Stage 2",         jpName:"頭文字D Extra Stage 2",           type:"OVA",    year:2008, eps:2,   mal:7.40, members:47587,   genre:["Sports","Adventure"],               emoji:"🚗"},
+
+  // SPECIALS
+  {id:301,name:"Mushishi: Hihamukage",            jpName:"蟲師 日蝕む翳",                   type:"Special",year:2014, eps:1,   mal:8.53, members:152881,  genre:["Supernatural","Mystery"],           emoji:"🌑"},
+  {id:302,name:"Mushishi Zoku Shou: Suzu no Shizuku",jpName:"蟲師 続章 鈴の雫",           type:"Movie",  year:2015, eps:1,   mal:8.58, members:140622,  genre:["Supernatural","Mystery"],           emoji:"🎋"},
+  {id:303,name:"Attack on Titan: Lost Girls",     jpName:"進撃の巨人 Lost Girls",            type:"Special",year:2017, eps:3,   mal:8.16, members:350000,  genre:["Action","Fantasy","Mystery"],       emoji:"🌹"},
+  {id:304,name:"Death Note: Rewrite",             jpName:"デスノート リライト",               type:"Special",year:2007, eps:2,   mal:7.72, members:224814,  genre:["Thriller","Psychological"],         emoji:"📓"},
+  {id:305,name:"Angel Beats! Another Epilogue",   jpName:"エンジェルビーツ 特別エピソード",   type:"Special",year:2010, eps:1,   mal:8.17, members:310000,  genre:["Comedy","Supernatural","Drama"],    emoji:"👼"},
+  {id:306,name:"End of Evangelion",               jpName:"新世紀エヴァンゲリオン劇場版 Air",  type:"Special",year:1997, eps:1,   mal:8.58, members:680000,  genre:["Sci-Fi","Psychological","Horror"],  emoji:"🌊"},
+  {id:307,name:"Mushishi Zoku Shou: Odoro no Michi",jpName:"蟲師 続章 陽糸",              type:"Special",year:2014, eps:1,   mal:8.42, members:110780,  genre:["Supernatural","Mystery"],           emoji:"🍀"},
+
+  // ONA
+  {id:401,name:"JoJo's: Steel Ball Run",          jpName:"ジョジョの奇妙な冒険 SBR",         type:"ONA",    year:2026, eps:0,   mal:9.25, members:151832,  genre:["Action","Adventure","Supernatural"], emoji:"🐎"},
+  {id:402,name:"Solo Leveling Season 2",          jpName:"俺だけレベルアップな件 Season 2",  type:"ONA",    year:2025, eps:12,  mal:8.60, members:700000,  genre:["Action","Fantasy","Adventure"],     emoji:"🗡️"},
+];
+
+// STATE
+let userScores={};
+let currentTypeFilter='all';
+let currentSearch='';
+let currentSort='mal_score';
+let currentMyListFilter='all';
+let modalId=null, modalTmpScore=0, modalTmpStatus=null;
+let sidebarTypeFilter=null, sidebarGenreFilter=null;
+
+// HELPERS
+const getUser=id=>userScores[id]||{score:0,status:null};
+const fmtMembers=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1000?Math.round(n/1000)+'K':n;
+const malClass=s=>!s?'':(s>=9?'score-s':s>=8?'score-a':s>=7?'score-b':'score-c');
+const typeBadge=t=>`<span class="type-badge type-${t}">${t}</span>`;
+
+function starsHTML(id,score){
+  return Array.from({length:10},(_,i)=>`<span class="star ${i<score?'lit':''}" onclick="event.stopPropagation();setScore(${id},${i+1})">★</span>`).join('');
+}
+
+// FILTERED LIST
+function filteredList(){
+  let list=[...DB];
+  if(sidebarTypeFilter) list=list.filter(a=>a.type===sidebarTypeFilter);
+  else if(currentTypeFilter!=='all') list=list.filter(a=>a.type===currentTypeFilter);
+  if(sidebarGenreFilter) list=list.filter(a=>a.genre&&a.genre.includes(sidebarGenreFilter));
+  if(currentSearch) list=list.filter(a=>a.name.toLowerCase().includes(currentSearch.toLowerCase())||a.jpName.toLowerCase().includes(currentSearch.toLowerCase()));
+  list.sort((a,b)=>{
+    const ua=getUser(a.id),ub=getUser(b.id);
+    if(currentSort==='mal_score') return (b.mal||0)-(a.mal||0);
+    if(currentSort==='my_score') return (ub.score||0)-(ua.score||0);
+    if(currentSort==='year') return b.year-a.year;
+    if(currentSort==='members') return (b.members||0)-(a.members||0);
+    if(currentSort==='name') return a.name.localeCompare(b.name);
+    return (b.mal||0)-(a.mal||0);
+  });
+  return list;
+}
+
+function renderTable(){
+  const list=filteredList();
+  document.getElementById('resultsInfo').textContent=`Showing ${list.length} of ${DB.length} titles`;
+  document.getElementById('mainTbody').innerHTML=list.map((a,i)=>{
+    const u=getUser(a.id);
+    const rc=u.status==='watched'?'watched-row':u.status==='watching'?'watching-row':'';
+    return `<tr class="${rc}">
+      <td class="rank-num ${i<3?'rank-'+(i+1):''}">${i+1}</td>
+      <td class="anime-emoji">${a.emoji}</td>
+      <td class="anime-title-cell">
+        <div class="anime-main-title" onclick="openDetail(${a.id})">${a.name}</div>
+        <div class="anime-alt-title">${a.jpName}</div>
+      </td>
+      <td>${typeBadge(a.type)}</td>
+      <td><span class="mal-score ${malClass(a.mal)}">${a.mal||'—'}</span></td>
+      <td><div class="my-score-stars">${starsHTML(a.id,u.score)}</div></td>
+      <td class="year-cell">${a.year}</td>
+      <td class="eps-cell">${a.eps>0?a.eps+' ep':'?'}</td>
+      <td><div class="genre-tags">${(a.genre||[]).slice(0,2).map(g=>`<span class="gtag">${g}</span>`).join('')}</div></td>
+      <td class="members-cell">${fmtMembers(a.members||0)}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="status-btn ${u.status==='watched'?'watched':''}" onclick="cycleStatus(${a.id},'watched')" title="Completed">✓</button>
+        <button class="status-btn ${u.status==='watching'?'watching':''}" onclick="cycleStatus(${a.id},'watching')" title="Watching">▶</button>
+        <button class="status-btn ${u.status==='want'?'want':''}" onclick="cycleStatus(${a.id},'want')" title="Plan to Watch">🔖</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  updateTopStats();
+}
+
+function renderMyList(){
+  let list=DB.filter(a=>getUser(a.id).status!=null);
+  if(currentMyListFilter!=='all') list=list.filter(a=>getUser(a.id).status===currentMyListFilter);
+  document.getElementById('myListEmpty').style.display=list.length?'none':'block';
+  document.getElementById('myListTbody').innerHTML=list.map((a,i)=>{
+    const u=getUser(a.id);
+    const label={watched:'✅ Completed',watching:'▶️ Watching',want:'🔖 Plan to Watch',dropped:'❌ Dropped'}[u.status]||u.status;
+    return `<tr class="${u.status==='watched'?'watched-row':u.status==='watching'?'watching-row':''}">
+      <td class="rank-num">${i+1}</td>
+      <td class="anime-emoji">${a.emoji}</td>
+      <td class="anime-title-cell">
+        <div class="anime-main-title" onclick="openDetail(${a.id})">${a.name}</div>
+        <div class="anime-alt-title">${a.jpName}</div>
+      </td>
+      <td>${typeBadge(a.type)}</td>
+      <td><span class="mal-score ${malClass(a.mal)}">${a.mal||'—'}</span></td>
+      <td><div class="my-score-stars">${starsHTML(a.id,u.score)}</div></td>
+      <td class="year-cell">${a.year}</td>
+      <td class="eps-cell">${a.eps>0?a.eps+' ep':'?'}</td>
+      <td><div class="genre-tags">${(a.genre||[]).slice(0,2).map(g=>`<span class="gtag">${g}</span>`).join('')}</div></td>
+      <td><span style="font-size:12px;color:var(--muted)">${label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRecs(){
+  const rated=DB.filter(a=>getUser(a.id).score>=7);
+  const gs={};
+  rated.forEach(a=>(a.genre||[]).forEach(g=>{
+    if(!gs[g]) gs[g]={t:0,c:0};
+    gs[g].t+=getUser(a.id).score; gs[g].c++;
+  }));
+  const topGenres=Object.entries(gs).sort((a,b)=>(b[1].t/b[1].c)-(a[1].t/a[1].c)).slice(0,4).map(e=>e[0]);
+  let recs=DB.filter(a=>(!getUser(a.id).status||getUser(a.id).status==='want')&&(a.genre||[]).some(g=>topGenres.includes(g))).sort((a,b)=>b.mal-a.mal).slice(0,30);
+  document.getElementById('recAnalysis').textContent=rated.length>=3
+    ?`Based on ${rated.length} anime you loved — top genres: ${topGenres.slice(0,3).join(', ')}`
+    :'Rate at least 3 anime (score 7+) to unlock personalized recommendations!';
+  document.getElementById('recsEmpty').style.display=recs.length?'none':'block';
+  document.getElementById('recsTbody').innerHTML=recs.map((a,i)=>{
+    const u=getUser(a.id);
+    const match=(a.genre||[]).filter(g=>topGenres.includes(g));
+    return `<tr>
+      <td class="rank-num">${i+1}</td>
+      <td class="anime-emoji">${a.emoji}</td>
+      <td class="anime-title-cell">
+        <div class="anime-main-title" onclick="openDetail(${a.id})">${a.name}</div>
+        <div class="anime-alt-title">${a.jpName}</div>
+      </td>
+      <td>${typeBadge(a.type)}</td>
+      <td><span class="mal-score ${malClass(a.mal)}">${a.mal||'—'}</span></td>
+      <td class="year-cell">${a.year}</td>
+      <td class="eps-cell">${a.eps>0?a.eps+' ep':'?'}</td>
+      <td><div class="genre-tags">${(a.genre||[]).slice(0,2).map(g=>`<span class="gtag">${g}</span>`).join('')}</div></td>
+      <td><span style="font-size:11px;color:var(--purple-l)">You like: ${match.slice(0,2).join(', ')}</span></td>
+      <td><div style="display:flex;gap:4px">
+        <button class="status-btn ${u.status==='watched'?'watched':''}" onclick="cycleStatus(${a.id},'watched')" title="Completed">✓</button>
+        <button class="status-btn ${u.status==='want'?'want':''}" onclick="cycleStatus(${a.id},'want')" title="Plan to Watch">🔖</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderStats(){
+  const watched=DB.filter(a=>['watched','watching'].includes(getUser(a.id).status));
+  const rated=DB.filter(a=>getUser(a.id).score>0);
+  const want=DB.filter(a=>getUser(a.id).status==='want');
+  const avg=rated.length?(rated.reduce((s,a)=>s+getUser(a.id).score,0)/rated.length).toFixed(1):'—';
+  const eps=watched.reduce((s,a)=>s+(a.eps||0),0);
+  document.getElementById('statsHero').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${watched.length}</div><div class="stat-label">Watched</div></div>
+    <div class="stat-card"><div class="stat-num">${rated.length}</div><div class="stat-label">Rated</div></div>
+    <div class="stat-card"><div class="stat-num">${avg}</div><div class="stat-label">My Avg Score</div></div>
+    <div class="stat-card"><div class="stat-num">${want.length}</div><div class="stat-label">Plan to Watch</div></div>
+    <div class="stat-card"><div class="stat-num">${eps>=1000?(eps/1000).toFixed(1)+'K':eps}</div><div class="stat-label">Episodes Watched</div></div>`;
+  // top by me
+  const top=rated.sort((a,b)=>getUser(b.id).score-getUser(a.id).score).slice(0,8);
+  document.getElementById('topRatedByMe').innerHTML=top.length
+    ?top.map((a,i)=>`<div class="mini-item"><span class="mini-rank">${i+1}</span><span style="font-size:16px">${a.emoji}</span><span class="mini-title">${a.name}</span><span class="mini-score">${getUser(a.id).score}/10</span></div>`).join('')
+    :'<div style="color:var(--muted);font-size:13px;padding:8px">Rate some anime to see your top list!</div>';
+  // genre chart
+  const gc={};
+  watched.forEach(a=>(a.genre||[]).forEach(g=>gc[g]=(gc[g]||0)+1));
+  const sg=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const mx=sg[0]?.[1]||1;
+  document.getElementById('genreChart').innerHTML=sg.length
+    ?sg.map(([g,c])=>`<div class="genre-row"><span class="genre-name">${g}</span><div class="genre-bar-bg"><div class="genre-bar-fill" style="width:${Math.round(c/mx*100)}%"></div></div><span class="genre-count">${c}</span></div>`).join('')
+    :'<div style="color:var(--muted);font-size:13px">Watch anime to see your genre breakdown!</div>';
+  // decade chart
+  const yc={};
+  watched.forEach(a=>{const d=Math.floor(a.year/10)*10;yc[d]=(yc[d]||0)+1;});
+  const sy=Object.entries(yc).sort((a,b)=>a[0]-b[0]);
+  const my=Math.max(...sy.map(e=>e[1]),1);
+  document.getElementById('yearChart').innerHTML=sy.length
+    ?sy.map(([y,c])=>`<div class="genre-row"><span class="genre-name">${y}s</span><div class="genre-bar-bg"><div class="genre-bar-fill" style="width:${Math.round(c/my*100)}%"></div></div><span class="genre-count">${c}</span></div>`).join('')
+    :'<div style="color:var(--muted);font-size:13px">No data yet</div>';
+  // top unwatched
+  const uw=DB.filter(a=>!getUser(a.id).status).sort((a,b)=>(b.members||0)-(a.members||0)).slice(0,8);
+  document.getElementById('topUnwatched').innerHTML=uw.map((a,i)=>`<div class="mini-item"><span class="mini-rank">${i+1}</span><span style="font-size:16px">${a.emoji}</span><span class="mini-title">${a.name}</span><span class="mini-score">${fmtMembers(a.members||0)}</span></div>`).join('');
+}
+
+function updateTopStats(){
+  document.getElementById('ts-total').textContent=DB.length;
+  document.getElementById('nb-all').textContent=DB.length;
+  const watched=DB.filter(a=>['watched','watching'].includes(getUser(a.id).status));
+  const rated=DB.filter(a=>getUser(a.id).score>0);
+  document.getElementById('ts-watched').textContent=watched.length;
+  document.getElementById('ts-rated').textContent=rated.length;
+  const avg=rated.length?(rated.reduce((s,a)=>s+getUser(a.id).score,0)/rated.length).toFixed(1):'—';
+  document.getElementById('ts-avg').textContent=avg;
+}
+
+// DETAIL MODAL
+function openDetail(id){
+  const a=DB.find(x=>x.id===id); if(!a) return;
+  modalId=id;
+  const u=getUser(id);
+  modalTmpScore=u.score||0; modalTmpStatus=u.status||null;
+  document.getElementById('mEmoji').textContent=a.emoji;
+  document.getElementById('mTitle').textContent=a.name;
+  document.getElementById('mJpTitle').textContent=a.jpName;
+  document.getElementById('mBadges').innerHTML=`${typeBadge(a.type)}<span class="${malClass(a.mal)}" style="font-size:13px;font-weight:700">${a.mal?'MAL: '+a.mal:''}</span>`;
+  document.getElementById('mMalScore').textContent=a.mal||'—';
+  document.getElementById('mMeta').innerHTML=`
+    <div class="meta-item"><div class="meta-label">Year</div><div class="meta-val">${a.year}</div></div>
+    <div class="meta-item"><div class="meta-label">Episodes</div><div class="meta-val">${a.eps>0?a.eps:'?'}</div></div>
+    <div class="meta-item"><div class="meta-label">MAL Members</div><div class="meta-val">${fmtMembers(a.members||0)}</div></div>`;
+  if(a.desc){document.getElementById('mDescSection').style.display='block';document.getElementById('mDesc').textContent=a.desc;}
+  else document.getElementById('mDescSection').style.display='none';
+  document.getElementById('mStars').innerHTML=Array.from({length:10},(_,i)=>`<span class="star-big ${i<modalTmpScore?'lit':''}" onclick="setModalScore(${i+1})">★</span>`).join('');
+  const statuses=[{k:'watched',l:'✅ Completed'},{k:'watching',l:'▶️ Watching'},{k:'want',l:'🔖 Plan to Watch'},{k:'dropped',l:'❌ Dropped'}];
+  document.getElementById('mStatusRow').innerHTML=statuses.map(s=>`<button class="mstatus-btn ${modalTmpStatus===s.k?'sel':''}" data-status="${s.k}" onclick="setModalStatus('${s.k}')">${s.l}</button>`).join('');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function setModalScore(n){
+  modalTmpScore=modalTmpScore===n?0:n;
+  document.querySelectorAll('.star-big').forEach((s,i)=>s.classList.toggle('lit',i<modalTmpScore));
+}
+function setModalStatus(s){
+  modalTmpStatus=modalTmpStatus===s?null:s;
+  document.querySelectorAll('.mstatus-btn').forEach(b=>b.classList.toggle('sel',b.dataset.status===modalTmpStatus));
+}
+function saveModal(){
+  if(!modalId) return;
+  if(!userScores[modalId]) userScores[modalId]={};
+  userScores[modalId].score=modalTmpScore;
+  userScores[modalId].status=modalTmpStatus;
+  document.getElementById('overlay').classList.remove('open');
+  renderAll();
+}
+function closeOverlay(e){if(e.target===document.getElementById('overlay'))document.getElementById('overlay').classList.remove('open');}
+
+// ACTIONS
+function setScore(id,score){
+  if(!userScores[id])userScores[id]={};
+  userScores[id].score=userScores[id].score===score?0:score;
+  renderAll();
+}
+function cycleStatus(id,status){
+  if(!userScores[id])userScores[id]={};
+  userScores[id].status=userScores[id].status===status?null:status;
+  renderAll();
+}
+function filterType(t,btn){
+  currentTypeFilter=t; sidebarTypeFilter=null; sidebarGenreFilter=null;
+  document.querySelectorAll('#typeFilters .filter-chip').forEach(b=>b.classList.toggle('active',b===btn));
+  renderTable();
+}
+function filterMyList(f,btn){
+  currentMyListFilter=f;
+  document.querySelectorAll('#page-mylist .filter-chip').forEach(b=>b.classList.toggle('active',b===btn));
+  renderMyList();
+}
+function sortTable(){currentSort=document.getElementById('sortSelect').value;renderTable();}
+function sortBy(col){currentSort=col;renderTable();}
+function onSearch(){currentSearch=document.getElementById('globalSearch').value;renderTable();}
+function filterBySidebar(type,val,btn){
+  sidebarTypeFilter=type==='type'?val:null;
+  sidebarGenreFilter=type==='genre'?val:null;
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  showPage('discover',null);
+  document.querySelectorAll('#typeFilters .filter-chip').forEach(b=>b.classList.remove('active'));
+  renderTable();
+}
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn){document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  if(id==='mylist')renderMyList();
+  if(id==='recs')renderRecs();
+  if(id==='stats')renderStats();
+}
+function renderAll(){renderTable();updateTopStats();}
+
+renderAll();
+</script>
+</body>
+</html>
